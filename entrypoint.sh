@@ -50,7 +50,6 @@ cat > /tmp/nginx.conf <<EOF
 # its worker to user "nginx" (uid 100) and dies chowning temp dirs
 # to it; "user root" keeps the worker as the master user instead.
 # Every path nginx writes to must live under /tmp.
-user root;
 worker_processes 1;
 pid /tmp/nginx.pid;
 error_log /dev/stderr warn;
@@ -95,6 +94,7 @@ http {
 EOF
 
 mkdir -p /tmp/client_body /tmp/proxy /tmp/fastcgi /tmp/uwsgi /tmp/scgi
+chmod 777 /tmp/client_body /tmp/proxy /tmp/fastcgi /tmp/uwsgi /tmp/scgi
 
 /usr/local/bin/xray run -test -c /tmp/xray.json
 nginx -t -c /tmp/nginx.conf -e /dev/stderr
@@ -102,7 +102,7 @@ nginx -t -c /tmp/nginx.conf -e /dev/stderr
 /usr/local/bin/xray run -c /tmp/xray.json &
 XRAY_PID=$!
 
-nginx -c /tmp/nginx.conf -e /dev/stderr -g 'daemon off;' &
+su -s /bin/sh nobody -c "nginx -c /tmp/nginx.conf -e /dev/stderr -g 'daemon off;'" &
 NGINX_PID=$!
 
 # Optional: Cloudflare Tunnel (named tunnel only). Set TUNNEL_TOKEN
